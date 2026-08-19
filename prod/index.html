@@ -5,12 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Centre d'aide — Pacioli Comptabilité</title>
 <meta name="description" content="Guide d'utilisation de Pacioli Comptabilité : dossiers clients, dépôt de pièces, journal comptable, saisie, comptes et export des écritures.">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%230e4f49'/><text x='50' y='70' font-size='58' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'>P</text></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%2309555B'/><text x='50' y='70' font-size='58' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'>P</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root{
+    /* Charte Pacioli — la nuance claire est celle du menu de l'application */
+    --brand-900:#052C2F;--brand-800:#09555B;--brand-700:#0B6971;--brand-600:#197E88;
     --teal-900:#0b3f3b;--teal-800:#0e4f49;--teal-700:#0f5f58;--teal-600:#12736b;--teal-500:#178b81;--teal-400:#3fa79c;
     --mint:#e2f2ef;--mint-2:#cfe8e3;--ink:#123230;--slate:#4c5f5c;--muted:#6f8a86;--line:#e2ecea;--canvas:#f7faf9;--card:#fff;
     --bad:#a8392b;--bad-bg:#fbeae7;--warn:#b4702e;--warn-bg:#fdf1e3;--ok:#2f8f6b;--ok-bg:#e5f4ee;
@@ -25,20 +27,20 @@
 
   /* Sidebar */
   .side{width:288px;flex-shrink:0;position:sticky;top:0;height:100vh;overflow-y:auto;
-    background:linear-gradient(170deg,var(--teal-800),var(--teal-900));color:#dff0ee;padding:26px 20px 40px}
+    background:linear-gradient(170deg,var(--brand-700),var(--brand-800) 62%,var(--brand-900));color:#D1E5E7;padding:26px 20px 40px}
   .brand{display:flex;align-items:center;margin-bottom:2px}
   .brand img{width:188px;height:auto;display:block}
-  .brand-sub{font-size:11px;letter-spacing:2px;color:#7fb3ac;margin:8px 0 22px 2px;text-transform:uppercase}
-  .badge-product{display:inline-block;background:rgba(63,167,156,.22);color:#8fd3ca;font-size:10px;font-weight:700;
+  .brand-sub{font-size:11px;letter-spacing:2px;color:#81B8BE;margin:8px 0 22px 2px;text-transform:uppercase}
+  .badge-product{display:inline-block;background:rgba(25,126,136,.34);color:#A8CFD4;font-size:10px;font-weight:700;
     letter-spacing:1.2px;padding:3px 9px;border-radius:20px;margin:0 0 22px 2px;text-transform:uppercase}
   .nav-group{margin-bottom:20px}
-  .nav-group h4{font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:#6ea8a0;margin:0 0 8px 10px;font-weight:600}
-  .nav a{display:flex;gap:10px;align-items:center;padding:9px 12px;border-radius:10px;color:#cfe7e3;font-size:14px;font-weight:500;transition:.15s}
-  .nav a .n{width:22px;height:22px;border-radius:7px;background:rgba(255,255,255,.09);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#bfe0da;flex-shrink:0}
+  .nav-group h4{font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:#98C5CA;margin:0 0 8px 10px;font-weight:600}
+  .nav a{display:flex;gap:10px;align-items:center;padding:9px 12px;border-radius:10px;color:#CCE3E5;font-size:14px;font-weight:500;transition:.15s}
+  .nav a .n{width:22px;height:22px;border-radius:7px;background:rgba(255,255,255,.09);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#CCE3E5;flex-shrink:0}
   .nav a:hover{background:rgba(255,255,255,.07);color:#fff}
-  .nav a.active{background:#fff;color:var(--teal-800);font-weight:600}
-  .nav a.active .n{background:var(--mint);color:var(--teal-700)}
-  .side-foot{margin-top:26px;padding-top:18px;border-top:1px solid rgba(255,255,255,.12);font-size:12px;color:#8fbdb6}
+  .nav a.active{background:#fff;color:var(--brand-800);font-weight:600}
+  .nav a.active .n{background:#E3F0F1;color:var(--brand-700)}
+  .side-foot{margin-top:26px;padding-top:18px;border-top:1px solid rgba(255,255,255,.12);font-size:12px;color:#81B8BE}
 
   /* Main */
   .main{flex:1;min-width:0}
@@ -78,7 +80,7 @@
   @media(max-width:900px){
     .side{position:fixed;left:0;top:0;transform:translateX(-100%);transition:.25s;z-index:50;box-shadow:0 0 40px rgba(0,0,0,.3)}
     .side.open{transform:none}
-    .menu-btn{display:inline-flex;position:fixed;top:14px;left:14px;z-index:40;background:var(--teal-700);color:#fff;border:none;border-radius:10px;width:44px;height:44px;align-items:center;justify-content:center;box-shadow:var(--shadow);cursor:pointer}
+    .menu-btn{display:inline-flex;position:fixed;top:14px;left:14px;z-index:40;background:var(--brand-700);color:#fff;border:none;border-radius:10px;width:44px;height:44px;align-items:center;justify-content:center;box-shadow:var(--shadow);cursor:pointer}
     .hero{padding:70px 22px 34px}.wrap{padding:0 22px 70px}h1.title{font-size:34px}
     .scrim{display:none;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:45}.scrim.open{display:block}
   }
