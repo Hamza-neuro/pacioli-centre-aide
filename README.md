@@ -16,6 +16,16 @@ Page unique (`index.html`) avec navigation latérale, captures dans `img/`.
 
 Même gabarit que le centre d'aide Pacioli Entreprise.
 
+## Version production
+
+Le dossier [`prod/`](prod/) contient un second centre d'aide, **Pacioli Compta Prod**,
+qui ne décrit que les écrans réellement disponibles en ligne — 10 sections, sans le lettrage.
+
+**URL publique :** https://hamza-neuro.github.io/pacioli-centre-aide/prod/
+
+Il est autonome : son propre `index.html` et ses propres captures dans `prod/img/`,
+sur le même gabarit, avec le logo Neurocompta en tête de barre latérale.
+
 ## Mettre à jour
 
 Le contenu est écrit directement dans `index.html` : un `<article>` par sujet,
