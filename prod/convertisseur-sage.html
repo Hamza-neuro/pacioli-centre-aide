@@ -97,6 +97,8 @@
   .drop input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
   .drop-t{font-size:15px;color:var(--ink)}
   .drop-s{font-size:12.5px;color:var(--muted)}
+  .grid.sortie{grid-template-columns:2fr 1fr;padding:18px 0 0}
+  @media(max-width:700px){.grid.sortie{grid-template-columns:1fr}}
   details.opts{margin:16px 0 0;border:1px solid var(--line);border-radius:12px;padding:0 16px}
   details.opts summary{cursor:pointer;padding:12px 0;font-weight:600;color:var(--teal-700);font-size:14px}
   .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px 18px;padding:4px 0 16px}
@@ -172,7 +174,7 @@
       <div class="wrap">
         <div class="kicker">Outils</div>
         <h1 class="title">Convertir vers Sage</h1>
-        <p class="lead">Transformez l'export Excel des écritures Pacioli en fichier texte au format d'import Sage, prêt à télécharger.</p>
+        <p class="lead">Transformez l'export Excel des écritures Pacioli en fichier d'import Sage 100, prêt à télécharger.</p>
         <div class="callout"><span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span><div><span class="lead-w">Confidentialité —</span> Le fichier est lu et converti <b>dans votre navigateur</b>. Il n'est envoyé à aucun serveur et rien n'est enregistré : à la fermeture de la page, l'export et le résultat sont effacés.</div></div>
       </div>
     </header>
@@ -190,14 +192,21 @@
     <span class="drop-s">Fichier .xlsx — traité localement</span>
   </label>
 
+  <div class="grid sortie">
+    <label>Format de sortie<select id="optSortie">
+      <option value="pnm">Format Sage (.pnm) — import direct, sans format paramétrable</option>
+      <option value="txt">Format paramétrable (.txt) — nécessite un fichier .ema</option>
+    </select></label>
+    <label id="lblSociete">Nom de la société<input type="text" id="optSociete" maxlength="30" placeholder="Ex. : SOCIETE ALPHA (30 car. max.)"></label>
+  </div>
+
   <details class="opts">
     <summary>Options de conversion</summary>
     <div class="grid">
       <label>Code journal forcé<input type="text" id="optJournal" placeholder="Vide = journal de l'export" maxlength="6"></label>
       <label>Longueur des comptes<input type="number" id="optLgCompte" min="0" max="20" value="0"><small>0 = inchangé. Sinon complété à droite par des 0 (6 : 4455 → 445500).</small></label>
       <label>Libellé<select id="optLib"><option value="tiers">Nom du tiers</option><option value="ligne">Libellé de l'écriture</option></select><small>Si le tiers est vide, le libellé de l'écriture est utilisé.</small></label>
-      <label>Longueur max du libellé<input type="number" id="optLgLib" min="0" max="200" value="0"><small>0 = pas de troncature.</small></label>
-      <label>Encodage du fichier<select id="optEnc"><option value="cp1252">Windows-1252 (ANSI)</option><option value="utf8">UTF-8</option></select></label>
+      <label>Longueur max du libellé<input type="number" id="optLgLib" min="0" max="200" value="0"><small>0 = pas de troncature (format paramétrable). Le format Sage limite le libellé à 25 caractères.</small></label>
     </div>
   </details>
 
@@ -216,7 +225,7 @@
       <div><span id="sCredit">0</span>total crédit</div>
     </div>
     <div id="warn" class="callout warn" hidden></div>
-    <button type="button" class="btn" id="btnDownload">Télécharger le fichier .txt</button>
+    <button type="button" class="btn" id="btnDownload">Télécharger le fichier</button>
     <h3>Aperçu</h3>
     <pre class="preview" id="preview"></pre>
     <p class="note" id="previewNote"></p>
@@ -224,16 +233,34 @@
 </div>
 </article>
 
-<article id="format"><h2><span class="num">2.</span> Format produit</h2>
-<p class="intro">Une ligne par mouvement, champs séparés par un point-virgule, dans cet ordre :</p>
+<article id="format"><h2><span class="num">2.</span> Importer dans Sage 100</h2>
+<p class="intro">Le convertisseur propose deux formats de sortie. Dans les deux cas, le fichier est encodé en <b>ANSI (Windows-1252)</b> avec des fins de ligne Windows.</p>
+
+<h3>Format Sage (.pnm) — recommandé</h3>
+<p>Format d'écritures propre à Sage : il s'importe directement, sans format paramétrable à créer.</p>
+<ol class="steps">
+<li>Dans Sage 100 Comptabilité, ouvrez <b>Fichier → Importer → Format Sage</b>.</li>
+<li>Choisissez le type de fichier <b>Écritures Sage (*.pnm)</b>.</li>
+<li>Sélectionnez le fichier .pnm téléchargé, puis lancez l'import.</li>
+</ol>
+<ul class="dots">
+<li>La 1<sup>re</sup> ligne contient le nom de la société (30 caractères maximum) ; les suivantes, une écriture chacune, en positions fixes de 138 caractères.</li>
+<li>Chaque ligne porte un <b>sens</b> (D ou C) et un <b>montant</b> au point décimal, cadré à droite.</li>
+<li>Longueurs imposées par le format : journal 3, compte 13, n° pièce 13, libellé 25 caractères. Au-delà, la valeur est tronquée et une alerte le signale.</li>
+</ul>
+
+<h3>Format paramétrable (.txt)</h3>
+<p>Une ligne par mouvement, champs séparés par un point-virgule :</p>
 <pre class="preview sample">Journal;JJMMAA;;N° pièce;Compte;;Libellé;Débit;Crédit</pre>
+<p>Il s'importe par <b>Fichier → Importer → Format paramétrable</b>, avec un fichier de format (.ema) décrivant ces 9 champs : séparateur point-virgule, date JJMMAA, montants à virgule décimale.</p>
+
+<h3>Règles communes</h3>
 <ul class="dots">
 <li><b>Journal</b> — code journal de l'export, ou le code journal forcé.</li>
 <li><b>Date</b> — au format JJMMAA (05/02/2026 → 050226).</li>
 <li><b>N° pièce</b> — numéro de facture ; à défaut, numéro de pièce.</li>
-<li><b>Compte</b> — tel quel, ou complété selon l'option.</li>
+<li><b>Compte</b> — tel quel, ou complété selon l'option. Il doit respecter la longueur des comptes définie dans le dossier Sage.</li>
 <li><b>Libellé</b> — nom du tiers ou libellé de l'écriture ; les points-virgules, guillemets et retours à la ligne sont retirés.</li>
-<li><b>Débit / Crédit</b> — virgule décimale, sans séparateur de milliers ; un montant nul reste vide.</li>
 </ul>
 <div class="callout"><span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1v.2h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2z"/></svg></span><div><span class="lead-w">Bon à savoir —</span> Les lignes sans compte, ou à zéro au débit et au crédit, sont ignorées. Une alerte s'affiche si une pièce (journal, date, n° pièce) n'est pas équilibrée.</div></div>
 </article>
@@ -400,22 +427,50 @@
       let lib = o.lib === 'tiers' ? nettoie(get('tiers')) : '';
       if (!lib) lib = nettoie(get('libelle'));
       if (o.lgLib > 0) lib = lib.slice(0, o.lgLib);
-      out.push([jrn, dt, '', piece, compte, '', lib, montant(d), montant(c)].join(';'));
+      out.push({ jrn, dt, piece, compte, lib, d, c });
       const cle = jrn + ' / ' + dt + ' / ' + piece;
       soldes.set(cle, (soldes.get(cle) || 0) + d - c);
       totD += d; totC += c;
     }
     if (!out.length) throw new Error("Aucune ligne avec un montant au débit ou au crédit n'a été trouvée.");
     const desequilibres = [...soldes].filter(([, s]) => s !== 0);
-    return { lignes: out, pieces: soldes.size, totD, totC, desequilibres };
+    return { ecritures: out, pieces: soldes.size, totD, totC, desequilibres };
+  }
+
+  // Format paramétrable : Journal;JJMMAA;;N° pièce;Compte;;Libellé;Débit;Crédit
+  const ligneTxt = e => [e.jrn, e.dt, '', e.piece, e.compte, '', e.lib, montant(e.d), montant(e.c)].join(';');
+
+  // Format Sage « Écritures Sage (*.pnm) », enregistrement de 138 caractères :
+  // journal 3, date 6, type pièce 2, compte général 13, type compte 1, compte auxiliaire 13,
+  // n° pièce/référence 13, libellé 25, mode paiement 1, échéance 6, sens 1, montant 20,
+  // type écriture 1, n° pièce 7, zone réservée 26. Montant : point décimal, 2 décimales, cadré à droite.
+  const champ = (v, n) => String(v).slice(0, n).padEnd(n, ' ');
+  const montantPnm = c => (Math.floor(c / 100) + '.' + String(c % 100).padStart(2, '0')).padStart(20, ' ');
+  function lignesPnm(e) {
+    const mvts = [];
+    if (e.d) mvts.push([e.d > 0 ? 'D' : 'C', Math.abs(e.d)]);
+    if (e.c) mvts.push([e.c > 0 ? 'C' : 'D', Math.abs(e.c)]);
+    return mvts.map(([sens, m]) =>
+      champ(e.jrn, 3) + champ(e.dt, 6) + champ('', 2) + champ(e.compte, 13) + champ('', 1) + champ('', 13) +
+      champ(e.piece, 13) + champ(e.lib, 25) + champ('', 1) + champ('', 6) + sens + montantPnm(m) +
+      'N' + champ('', 7) + champ('', 26));
+  }
+  function tronques(ecr) {
+    const t = [];
+    const n = (f, lg) => ecr.filter(e => e[f].length > lg).length;
+    if (n('jrn', 3)) t.push(n('jrn', 3) + ' code(s) journal de plus de 3 caractères');
+    if (n('compte', 13)) t.push(n('compte', 13) + ' compte(s) de plus de 13 caractères');
+    if (n('piece', 13)) t.push(n('piece', 13) + ' n° de pièce de plus de 13 caractères');
+    if (n('lib', 25)) t.push(n('lib', 25) + ' libellé(s) de plus de 25 caractères');
+    return t;
   }
 
   // ---------- Encodage du fichier ----------
   const CP1252 = { 0x20AC:0x80,0x201A:0x82,0x0192:0x83,0x201E:0x84,0x2026:0x85,0x2020:0x86,0x2021:0x87,0x02C6:0x88,0x2030:0x89,
     0x0160:0x8A,0x2039:0x8B,0x0152:0x8C,0x017D:0x8E,0x2018:0x91,0x2019:0x92,0x201C:0x93,0x201D:0x94,0x2022:0x95,0x2013:0x96,
     0x2014:0x97,0x02DC:0x98,0x2122:0x99,0x0161:0x9A,0x203A:0x9B,0x0153:0x9C,0x017E:0x9E,0x0178:0x9F };
-  function encoder(txt, enc) {
-    if (enc === 'utf8') return { octets: new TextEncoder().encode(txt), perdus: 0 };
+  // Sage 100 Comptabilité i7 lit les fichiers texte en ANSI (Windows-1252)
+  function encoder(txt) {
     const o = new Uint8Array(txt.length); let i = 0, perdus = 0;
     for (const ch of txt) {
       const u = ch.codePointAt(0);
@@ -457,6 +512,8 @@
   ['dragleave', 'drop'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove('over'); }));
   drop.addEventListener('drop', e => choisir(e.dataTransfer.files[0]));
   $('btnReset').addEventListener('click', reinitialiser);
+  const majSortie = () => { $('lblSociete').hidden = $('optSortie').value !== 'pnm'; };
+  $('optSortie').addEventListener('change', majSortie); majSortie();
 
   $('btnConvert').addEventListener('click', async () => {
     if (!fichier) return;
@@ -470,13 +527,19 @@
         lgCompte: parseInt($('optLgCompte').value, 10) || 0,
         lib: $('optLib').value,
         lgLib: parseInt($('optLgLib').value, 10) || 0,
-        enc: $('optEnc').value
+        sortie: $('optSortie').value,
+        societe: nettoie($('optSociete').value).slice(0, 30)
       };
       const res = convertir(await lireFeuille(await fichier.arrayBuffer()), o);
-      const txt = res.lignes.join('\r\n') + '\r\n';
-      const { octets, perdus } = encoder(txt, o.enc);
-      sortie = { octets, nom: fichier.name.replace(/\.xlsx$/i, '') + '_SAGE.txt' };
-      $('sLignes').textContent = res.lignes.length;
+      const pnm = o.sortie === 'pnm';
+      const lignes = pnm
+        ? [o.societe || 'PACIOLI'].concat(res.ecritures.flatMap(lignesPnm))
+        : res.ecritures.map(ligneTxt);
+      const txt = lignes.join('\r\n') + '\r\n';
+      const { octets, perdus } = encoder(txt);
+      sortie = { octets, nom: fichier.name.replace(/\.xlsx$/i, '') + '_SAGE.' + (pnm ? 'pnm' : 'txt') };
+      $('btnDownload').textContent = 'Télécharger le fichier .' + (pnm ? 'pnm' : 'txt');
+      $('sLignes').textContent = pnm ? lignes.length - 1 : lignes.length;
       $('sPieces').textContent = res.pieces;
       $('sDebit').textContent = fmt(res.totD);
       $('sCredit').textContent = fmt(res.totC);
@@ -486,12 +549,13 @@
           res.desequilibres.slice(0, 10).map(([k, s]) => k + ' : ' + montant(s)).join(' · ') +
           (res.desequilibres.length > 10 ? ' …' : ''));
       }
-      if (perdus) w.push(perdus + " caractère(s) absent(s) de Windows-1252 remplacé(s) par « ? ». Choisissez UTF-8 pour les conserver.");
+      if (pnm) { const t = tronques(res.ecritures); if (t.length) w.push('Tronqué(s) aux longueurs du format Sage : ' + t.join(' · ') + '.'); }
+      if (perdus) w.push(perdus + " caractère(s) non pris en charge par l'encodage ANSI remplacé(s) par « ? » dans les libellés.");
       $('warn').hidden = !w.length; $('warn').textContent = w.join('\n');
-      const apercu = res.lignes.slice(0, 200);
+      const apercu = lignes.slice(0, 200);
       $('preview').textContent = apercu.join('\n');
-      $('previewNote').textContent = res.lignes.length > apercu.length
-        ? 'Aperçu des ' + apercu.length + ' premières lignes sur ' + res.lignes.length + '.' : '';
+      $('previewNote').textContent = lignes.length > apercu.length
+        ? 'Aperçu des ' + apercu.length + ' premières lignes sur ' + lignes.length + '.' : '';
       $('result').hidden = false; $('btnReset').hidden = false;
     } catch (err) {
       message(err.message || String(err), true);
