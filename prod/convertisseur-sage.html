@@ -1,0 +1,513 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Convertir vers Sage — Centre d'aide Pacioli Comptabilité</title>
+<meta name="description" content="Convertissez l'export Excel des écritures Pacioli en fichier d'import Sage (.txt). Traitement dans le navigateur, aucun fichier envoyé ni conservé.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%2309555B'/><text x='50' y='70' font-size='58' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'>P</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    /* Charte Pacioli — la nuance claire est celle du menu de l'application */
+    --brand-900:#052C2F;--brand-800:#09555B;--brand-700:#0B6971;--brand-600:#197E88;
+    --teal-900:#073F43;--teal-800:#09555B;--teal-700:#0B6971;--teal-600:#0C7179;--teal-500:#197E88;--teal-400:#3F9FA7;
+    --mint:#E2F1F2;--mint-2:#CFE6E8;--ink:#123032;--slate:#4C5E5F;--muted:#6F888A;--line:#E2EBEC;--canvas:#F7FAFA;--card:#fff;
+    --bad:#a8392b;--bad-bg:#fbeae7;--warn:#b4702e;--warn-bg:#fdf1e3;--ok:#2f8f6b;--ok-bg:#e5f4ee;
+    --shadow:0 1px 2px rgba(9,85,91,.05),0 10px 26px -14px rgba(9,85,91,.22);
+    --font:'Inter',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;--display:'Poppins',var(--font);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:var(--font);color:var(--ink);background:var(--canvas);font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}
+  a{color:var(--teal-600);text-decoration:none}
+  .layout{display:flex;min-height:100vh}
+
+  /* Sidebar */
+  .side{width:288px;flex-shrink:0;position:sticky;top:0;height:100vh;overflow-y:auto;
+    background:linear-gradient(170deg,var(--brand-700),var(--brand-800) 62%,var(--brand-900));color:#D1E5E7;padding:26px 20px 40px}
+  .brand{display:flex;align-items:center;margin-bottom:2px}
+  .brand img{width:188px;height:auto;display:block}
+  .brand-sub{font-size:11px;letter-spacing:2px;color:#81B8BE;margin:8px 0 22px 2px;text-transform:uppercase}
+  .badge-product{display:inline-block;background:rgba(25,126,136,.34);color:#A8CFD4;font-size:10px;font-weight:700;
+    letter-spacing:1.2px;padding:3px 9px;border-radius:20px;margin:0 0 22px 2px;text-transform:uppercase}
+  .nav-group{margin-bottom:20px}
+  .nav-group h4{font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:#98C5CA;margin:0 0 8px 10px;font-weight:600}
+  .nav a{display:flex;gap:10px;align-items:center;padding:9px 12px;border-radius:10px;color:#CCE3E5;font-size:14px;font-weight:500;transition:.15s}
+  .nav a .n{width:22px;height:22px;border-radius:7px;background:rgba(255,255,255,.09);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#CCE3E5;flex-shrink:0}
+  .nav a:hover{background:rgba(255,255,255,.07);color:#fff}
+  .nav a.active{background:#fff;color:var(--brand-800);font-weight:600}
+  .nav a.active .n{background:#E3F0F1;color:var(--brand-700)}
+  .side-foot{margin-top:26px;padding-top:18px;border-top:1px solid rgba(255,255,255,.12);font-size:12px;color:#81B8BE}
+
+  /* Main */
+  .main{flex:1;min-width:0}
+  .wrap{max-width:940px;margin:0 auto;padding:0 40px 90px}
+  .hero{padding:64px 40px 46px;background:radial-gradient(1100px 320px at 15% -10%,rgba(12,113,121,.10),transparent)}
+  .hero .wrap{padding:0}
+  .kicker{color:var(--teal-600);font-weight:700;font-size:13px;letter-spacing:.6px;text-transform:uppercase}
+  h1.title{font-family:var(--display);font-weight:800;font-size:44px;line-height:1.1;margin:8px 0 14px;color:var(--teal-900)}
+  .lead{font-size:18px;color:var(--slate);max-width:640px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+  .chip{background:var(--mint);color:var(--teal-700);font-weight:600;font-size:13px;padding:6px 13px;border-radius:20px}
+
+  article{scroll-margin-top:20px;padding-top:44px}
+  article h2{font-family:var(--display);font-weight:700;font-size:27px;color:var(--teal-900);margin:0 0 6px;padding-bottom:12px;border-bottom:2px solid var(--line);position:relative}
+  article h2 .num{color:var(--teal-400)}
+  h3{font-family:var(--display);font-weight:600;font-size:18px;color:var(--teal-700);margin:26px 0 8px}
+  p{margin:0 0 14px}
+  .intro{font-size:16.5px;color:var(--slate)}
+  figure{margin:22px 0 6px}
+  figure img{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
+  figcaption{font-size:12.5px;color:var(--muted);text-align:center;margin-top:8px}
+  ol.steps{counter-reset:s;list-style:none;padding:0;margin:14px 0}
+  ol.steps li{position:relative;padding:4px 0 12px 44px;margin:0}
+  ol.steps li::before{counter-increment:s;content:counter(s);position:absolute;left:0;top:2px;width:28px;height:28px;border-radius:9px;background:var(--mint);color:var(--teal-700);font-weight:700;display:flex;align-items:center;justify-content:center;font-size:14px}
+  ul.dots{padding-left:0;list-style:none;margin:12px 0}
+  ul.dots li{position:relative;padding:2px 0 8px 22px}
+  ul.dots li::before{content:"";position:absolute;left:4px;top:12px;width:7px;height:7px;border-radius:50%;background:var(--teal-500)}
+  .callout{display:flex;gap:12px;background:var(--mint);border-left:4px solid var(--teal-600);border-radius:0 12px 12px 0;padding:14px 16px;margin:18px 0;color:var(--teal-900);font-size:14.5px}
+  .callout .lead-w{font-weight:700;color:var(--teal-700)}
+  .callout.warn{background:var(--warn-bg);border-color:var(--warn);color:#7c4a17}
+  .callout.warn .lead-w{color:var(--warn)}
+  .callout svg{flex-shrink:0;margin-top:1px}
+
+  footer.site{border-top:1px solid var(--line);color:var(--muted);font-size:13px;padding:26px 40px;text-align:center;background:#fff}
+
+  .menu-btn{display:none}
+  @media(max-width:900px){
+    .side{position:fixed;left:0;top:0;transform:translateX(-100%);transition:.25s;z-index:50;box-shadow:0 0 40px rgba(0,0,0,.3)}
+    .side.open{transform:none}
+    .menu-btn{display:inline-flex;position:fixed;top:14px;left:14px;z-index:40;background:var(--brand-700);color:#fff;border:none;border-radius:10px;width:44px;height:44px;align-items:center;justify-content:center;box-shadow:var(--shadow);cursor:pointer}
+    .hero{padding:70px 22px 34px}.wrap{padding:0 22px 70px}h1.title{font-size:34px}
+    .scrim{display:none;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:45}.scrim.open{display:block}
+  }
+
+  /* Outil de conversion */
+  [hidden]{display:none!important}
+  .tool{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:24px;margin:18px 0 8px}
+  .drop{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;border:2px dashed var(--mint-2);border-radius:14px;
+    padding:30px 18px;background:var(--canvas);color:var(--teal-700);cursor:pointer;transition:.15s}
+  .drop:hover,.drop.over{border-color:var(--teal-500);background:var(--mint)}
+  .drop.ok{border-style:solid;border-color:var(--teal-500);background:var(--mint)}
+  .drop input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+  .drop-t{font-size:15px;color:var(--ink)}
+  .drop-s{font-size:12.5px;color:var(--muted)}
+  details.opts{margin:16px 0 0;border:1px solid var(--line);border-radius:12px;padding:0 16px}
+  details.opts summary{cursor:pointer;padding:12px 0;font-weight:600;color:var(--teal-700);font-size:14px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px 18px;padding:4px 0 16px}
+  .grid label{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;color:var(--slate)}
+  .grid input,.grid select{font:inherit;font-weight:400;font-size:14px;color:var(--ink);border:1px solid var(--mint-2);border-radius:9px;padding:8px 10px;background:#fff}
+  .grid input:focus,.grid select:focus{outline:2px solid var(--teal-400);outline-offset:0;border-color:var(--teal-400)}
+  .grid small{font-weight:400;color:var(--muted);font-size:12px;line-height:1.4}
+  .actions{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 0}
+  .btn{font:inherit;font-weight:600;font-size:14.5px;border:none;border-radius:10px;padding:11px 20px;cursor:pointer;
+    background:var(--brand-700);color:#fff;transition:.15s}
+  .btn:hover{background:var(--brand-800)}
+  .btn:disabled{background:var(--mint-2);color:var(--muted);cursor:not-allowed}
+  .btn.ghost{background:#fff;color:var(--teal-700);border:1px solid var(--mint-2)}
+  .btn.ghost:hover{background:var(--mint)}
+  #msg{white-space:pre-line}
+  #result{margin-top:22px;padding-top:20px;border-top:1px solid var(--line)}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:16px}
+  .stats div{background:var(--mint);border-radius:12px;padding:12px 14px;font-size:12.5px;color:var(--slate)}
+  .stats span{display:block;font-family:var(--display);font-weight:700;font-size:20px;color:var(--teal-900);line-height:1.3}
+  #warn{white-space:pre-line}
+  pre.preview{background:var(--canvas);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:8px 0;
+    font:12.5px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--ink);overflow:auto;max-height:360px;white-space:pre}
+  pre.sample{max-height:none}
+  .note{font-size:12.5px;color:var(--muted)}
+</style>
+</head>
+<body>
+<button class="menu-btn" id="menuBtn" aria-label="Menu">
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+</button>
+<div class="scrim" id="scrim"></div>
+<div class="layout">
+  <aside class="side" id="side">
+    <div class="brand"><img src="img/neurocompta.png" alt="Neurocompta"></div>
+    <div class="brand-sub">Centre d'aide</div>
+    <div class="badge-product">Pacioli Comptabilité</div>
+    <nav class="nav">
+      <div class="nav-group">
+        <h4>Prise en main</h4>
+        <a href="index.html#demarrer"><span class="n">1</span>Bien démarrer</a>
+        <a href="index.html#consommation"><span class="n">2</span>Suivre votre consommation</a>
+      </div>
+      <div class="nav-group">
+        <h4>Dossiers clients</h4>
+        <a href="index.html#dossiers"><span class="n">3</span>Gérer vos dossiers</a>
+      </div>
+      <div class="nav-group">
+        <h4>Traitement des pièces</h4>
+        <a href="index.html#pieces"><span class="n">4</span>Déposer des pièces</a>
+      </div>
+      <div class="nav-group">
+        <h4>Comptabilité</h4>
+        <a href="index.html#journal"><span class="n">5</span>Journal comptable</a>
+        <a href="index.html#saisie"><span class="n">6</span>Saisir une écriture</a>
+        <a href="index.html#comptes"><span class="n">7</span>Liste des comptes</a>
+        <a href="index.html#export"><span class="n">8</span>Exporter les écritures</a>
+      </div>
+      <div class="nav-group">
+        <h4>Administration</h4>
+        <a href="index.html#parametres-dossier"><span class="n">9</span>Paramètres du dossier</a>
+        <a href="index.html#parametres-cabinet"><span class="n">10</span>Gérer le cabinet</a>
+      </div>
+      <div class="nav-group">
+        <h4>Outils</h4>
+        <a href="convertisseur-sage.html" class="active"><span class="n">⇄</span>Convertir vers Sage</a>
+      </div>
+    </nav>
+    <div class="side-foot">Pacioli Comptabilité<br>Guide d'utilisation</div>
+  </aside>
+
+  <main class="main">
+    <header class="hero">
+      <div class="wrap">
+        <div class="kicker">Outils</div>
+        <h1 class="title">Convertir vers Sage</h1>
+        <p class="lead">Transformez l'export Excel des écritures Pacioli en fichier texte au format d'import Sage, prêt à télécharger.</p>
+        <div class="callout"><span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span><div><span class="lead-w">Confidentialité —</span> Le fichier est lu et converti <b>dans votre navigateur</b>. Il n'est envoyé à aucun serveur et rien n'est enregistré : à la fermeture de la page, l'export et le résultat sont effacés.</div></div>
+      </div>
+    </header>
+
+    <div class="wrap">
+
+<article id="convertir"><h2><span class="num">1.</span> Convertir un export</h2>
+<p class="intro">Utilisez le fichier .xlsx obtenu avec <b>Exporter vers Excel</b> (voir <a href="index.html#export">Exporter les écritures</a>).</p>
+
+<div class="tool">
+  <label class="drop" id="drop" for="file">
+    <input type="file" id="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
+    <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 12 15 15"/></svg>
+    <span class="drop-t" id="dropText"><b>Déposez l'export Pacioli ici</b> ou cliquez pour le choisir</span>
+    <span class="drop-s">Fichier .xlsx — traité localement</span>
+  </label>
+
+  <details class="opts">
+    <summary>Options de conversion</summary>
+    <div class="grid">
+      <label>Code journal forcé<input type="text" id="optJournal" placeholder="Vide = journal de l'export" maxlength="6"></label>
+      <label>Longueur des comptes<input type="number" id="optLgCompte" min="0" max="20" value="0"><small>0 = inchangé. Sinon complété à droite par des 0 (6 : 4455 → 445500).</small></label>
+      <label>Libellé<select id="optLib"><option value="tiers">Nom du tiers</option><option value="ligne">Libellé de l'écriture</option></select><small>Si le tiers est vide, le libellé de l'écriture est utilisé.</small></label>
+      <label>Longueur max du libellé<input type="number" id="optLgLib" min="0" max="200" value="0"><small>0 = pas de troncature.</small></label>
+      <label>Encodage du fichier<select id="optEnc"><option value="cp1252">Windows-1252 (ANSI)</option><option value="utf8">UTF-8</option></select></label>
+    </div>
+  </details>
+
+  <div class="actions">
+    <button type="button" class="btn" id="btnConvert" disabled>Convertir vers Sage</button>
+    <button type="button" class="btn ghost" id="btnReset" hidden>Nouvelle conversion</button>
+  </div>
+
+  <div id="msg" class="callout" hidden></div>
+
+  <div id="result" hidden>
+    <div class="stats">
+      <div><span id="sLignes">0</span>lignes</div>
+      <div><span id="sPieces">0</span>pièces</div>
+      <div><span id="sDebit">0</span>total débit</div>
+      <div><span id="sCredit">0</span>total crédit</div>
+    </div>
+    <div id="warn" class="callout warn" hidden></div>
+    <button type="button" class="btn" id="btnDownload">Télécharger le fichier .txt</button>
+    <h3>Aperçu</h3>
+    <pre class="preview" id="preview"></pre>
+    <p class="note" id="previewNote"></p>
+  </div>
+</div>
+</article>
+
+<article id="format"><h2><span class="num">2.</span> Format produit</h2>
+<p class="intro">Une ligne par mouvement, champs séparés par un point-virgule, dans cet ordre :</p>
+<pre class="preview sample">Journal;JJMMAA;;N° pièce;Compte;;Libellé;Débit;Crédit</pre>
+<ul class="dots">
+<li><b>Journal</b> — code journal de l'export, ou le code journal forcé.</li>
+<li><b>Date</b> — au format JJMMAA (05/02/2026 → 050226).</li>
+<li><b>N° pièce</b> — numéro de facture ; à défaut, numéro de pièce.</li>
+<li><b>Compte</b> — tel quel, ou complété selon l'option.</li>
+<li><b>Libellé</b> — nom du tiers ou libellé de l'écriture ; les points-virgules, guillemets et retours à la ligne sont retirés.</li>
+<li><b>Débit / Crédit</b> — virgule décimale, sans séparateur de milliers ; un montant nul reste vide.</li>
+</ul>
+<div class="callout"><span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1v.2h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2z"/></svg></span><div><span class="lead-w">Bon à savoir —</span> Les lignes sans compte, ou à zéro au débit et au crédit, sont ignorées. Une alerte s'affiche si une pièce (journal, date, n° pièce) n'est pas équilibrée.</div></div>
+</article>
+
+    </div>
+    <footer class="site">Pacioli Comptabilité — Centre d'aide · Ce guide couvre les fonctionnalités disponibles dans votre application.</footer>
+  </main>
+</div>
+
+<script>
+  // menu mobile
+  const side=document.getElementById('side'),scrim=document.getElementById('scrim');
+  document.getElementById('menuBtn').onclick=()=>{side.classList.toggle('open');scrim.classList.toggle('open')};
+  scrim.onclick=()=>{side.classList.remove('open');scrim.classList.remove('open')};
+  document.querySelectorAll('.nav a').forEach(a=>a.addEventListener('click',()=>{side.classList.remove('open');scrim.classList.remove('open')}));
+</script>
+<script>
+(() => {
+  'use strict';
+  // Tout se passe en mémoire, dans cette page : aucune requête réseau, aucun stockage.
+  const $ = id => document.getElementById(id);
+  let fichier = null, sortie = null;
+
+  // ---------- Lecture du .xlsx (zip + XML), sans bibliothèque externe ----------
+  async function lireZip(buf) {
+    const dv = new DataView(buf);
+    let eocd = -1;
+    for (let i = buf.byteLength - 22; i >= Math.max(0, buf.byteLength - 65557); i--) {
+      if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+    }
+    if (eocd < 0) throw new Error("Ce fichier n'est pas un classeur .xlsx valide.");
+    const n = dv.getUint16(eocd + 10, true);
+    let p = dv.getUint32(eocd + 16, true);
+    const td = new TextDecoder(), entrees = {};
+    for (let k = 0; k < n; k++) {
+      if (dv.getUint32(p, true) !== 0x02014b50) throw new Error("Classeur .xlsx illisible.");
+      const methode = dv.getUint16(p + 10, true), taille = dv.getUint32(p + 20, true);
+      const ln = dv.getUint16(p + 28, true), le = dv.getUint16(p + 30, true), lc = dv.getUint16(p + 32, true);
+      const off = dv.getUint32(p + 42, true);
+      const nom = td.decode(new Uint8Array(buf, p + 46, ln));
+      entrees[nom.toLowerCase()] = { methode, taille, off };
+      p += 46 + ln + le + lc;
+    }
+    return async nom => {
+      const e = entrees[nom.replace(/^\//, '').toLowerCase()];
+      if (!e) return null;
+      const debut = e.off + 30 + dv.getUint16(e.off + 26, true) + dv.getUint16(e.off + 28, true);
+      const data = new Uint8Array(buf, debut, e.taille);
+      if (e.methode === 0) return td.decode(data);
+      if (e.methode !== 8) throw new Error("Compression du classeur non prise en charge.");
+      const flux = new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+      return await new Response(flux).text();
+    };
+  }
+  const xml = s => new DOMParser().parseFromString(s, 'application/xml');
+  const tags = (n, t) => [...n.getElementsByTagNameNS('*', t)];
+  const texte = n => tags(n, 't').filter(t => !t.closest || !t.closest('rPh')).map(t => t.textContent).join('');
+
+  async function lireFeuille(buf) {
+    const lire = await lireZip(buf);
+    const wbTxt = await lire('xl/workbook.xml');
+    if (!wbTxt) throw new Error("Ce fichier n'est pas un classeur Excel.");
+    const wb = xml(wbTxt);
+    const pr = tags(wb, 'workbookPr')[0];
+    const date1904 = pr && /^(1|true)$/.test(pr.getAttribute('date1904') || '');
+    const feuille = tags(wb, 'sheet')[0];
+    if (!feuille) throw new Error("Le classeur ne contient aucune feuille.");
+    const rid = [...feuille.attributes].find(a => a.localName === 'id' && a.name !== 'sheetId').value;
+    const rels = xml(await lire('xl/_rels/workbook.xml.rels'));
+    let cible = tags(rels, 'Relationship').find(r => r.getAttribute('Id') === rid).getAttribute('Target');
+    cible = cible.startsWith('/') ? cible.slice(1) : 'xl/' + cible.replace(/^\.\//, '');
+    const sstTxt = await lire('xl/sharedStrings.xml');
+    const sst = sstTxt ? tags(xml(sstTxt), 'si').map(texte) : [];
+    const ws = xml(await lire(cible));
+    const lignes = [];
+    for (const row of tags(ws, 'row')) {
+      const ligne = [];
+      let auto = 0;
+      for (const c of tags(row, 'c')) {
+        const ref = c.getAttribute('r');
+        let col = auto;
+        if (ref) { col = 0; for (const ch of ref.replace(/\d+/g, '')) col = col * 26 + ch.charCodeAt(0) - 64; col--; }
+        auto = col + 1;
+        const t = c.getAttribute('t'), v = tags(c, 'v')[0];
+        let val = null;
+        if (t === 's') val = v ? sst[+v.textContent] : '';
+        else if (t === 'inlineStr') val = texte(c);
+        else if (t === 'str' || t === 'e') val = v ? v.textContent : '';
+        else if (t === 'b') val = v ? v.textContent === '1' : null;
+        else if (v) val = parseFloat(v.textContent);
+        ligne[col] = val;
+      }
+      const r = +row.getAttribute('r') || lignes.length + 1;
+      lignes[r - 1] = ligne;
+    }
+    return { lignes, date1904 };
+  }
+
+  // ---------- Règles de conversion ----------
+  const norm = s => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '')
+    .replace(/[’‘]/g, "'").trim().toLowerCase();
+  const nettoie = s => String(s ?? '').replace(/[;\r\n\t]/g, ' ').replace(/"/g, "'").replace(/\s{2,}/g, ' ').trim();
+
+  // Montant en centimes entiers (arrondi au plus proche)
+  function centimes(x) {
+    if (typeof x !== 'number') {
+      const s = String(x ?? '').replace(/[\s ]/g, '').replace(',', '.');
+      x = s === '' ? 0 : parseFloat(s);
+    }
+    if (!isFinite(x)) return 0;
+    const [e, f] = Math.abs(x).toFixed(10).split('.');
+    const c = +e * 100 + +f.slice(0, 2) + (+f[2] >= 5 ? 1 : 0);
+    return x < 0 ? -c : c;
+  }
+  // 34440 -> "344,4" ; 54000 -> "540" ; 0 -> ""
+  function montant(c) {
+    if (c === 0) return '';
+    const a = Math.abs(c), e = Math.floor(a / 100), d = a % 100;
+    let s = String(e);
+    if (d) s += ',' + (d % 10 === 0 ? String(d / 10) : String(d).padStart(2, '0'));
+    return (c < 0 ? '-' : '') + s;
+  }
+  const p2 = n => String(n).padStart(2, '0');
+  function dateSage(v, date1904) {
+    if (typeof v === 'number') {
+      const ms = Date.UTC(date1904 ? 1904 : 1899, date1904 ? 0 : 11, date1904 ? 1 : 30) + Math.floor(v + 1e-7) * 86400000;
+      const d = new Date(ms);
+      return p2(d.getUTCDate()) + p2(d.getUTCMonth() + 1) + p2(d.getUTCFullYear() % 100);
+    }
+    const s = String(v ?? '').trim().split(/[ T]/)[0];
+    let m = s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})$/);
+    if (m) return p2(m[1]) + p2(m[2]) + m[3].slice(-2);
+    m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+    if (m) return p2(m[3]) + p2(m[2]) + m[1].slice(-2);
+    return s;
+  }
+
+  const ENTETES = {
+    'journal': 'journal', 'date': 'date', 'numero de piece': 'piece', 'numero de facture': 'facture',
+    'compte': 'compte', "libelle de l'ecriture": 'libelle', 'tiers': 'tiers', 'debit': 'debit', 'credit': 'credit'
+  };
+
+  function convertir({ lignes, date1904 }, o) {
+    let h = -1, col = {};
+    for (let r = 0; r < Math.min(lignes.length, 60); r++) {
+      const c = {};
+      (lignes[r] || []).forEach((v, i) => { const k = ENTETES[norm(v)]; if (k && !(k in c)) c[k] = i; });
+      if (['date', 'compte', 'debit', 'credit'].every(k => k in c)) { h = r; col = c; break; }
+    }
+    if (h < 0) throw new Error("Colonnes Pacioli introuvables (Date, Compte, Débit, Crédit). Vérifiez qu'il s'agit bien de l'export Excel des écritures.");
+    const out = [], soldes = new Map();
+    let totD = 0, totC = 0;
+    for (let r = h + 1; r < lignes.length; r++) {
+      const L = lignes[r]; if (!L) continue;
+      const get = k => (k in col ? L[col[k]] : null);
+      let compte = nettoie(get('compte'));
+      if (!compte) continue;
+      const d = centimes(get('debit')), c = centimes(get('credit'));
+      if (d === 0 && c === 0) continue;
+      const jrn = o.journal || nettoie(get('journal'));
+      const dt = dateSage(get('date'), date1904);
+      const piece = nettoie(get('facture')) || nettoie(get('piece'));
+      if (o.lgCompte > 0 && compte.length < o.lgCompte) compte = compte.padEnd(o.lgCompte, '0');
+      let lib = o.lib === 'tiers' ? nettoie(get('tiers')) : '';
+      if (!lib) lib = nettoie(get('libelle'));
+      if (o.lgLib > 0) lib = lib.slice(0, o.lgLib);
+      out.push([jrn, dt, '', piece, compte, '', lib, montant(d), montant(c)].join(';'));
+      const cle = jrn + ' / ' + dt + ' / ' + piece;
+      soldes.set(cle, (soldes.get(cle) || 0) + d - c);
+      totD += d; totC += c;
+    }
+    if (!out.length) throw new Error("Aucune ligne avec un montant au débit ou au crédit n'a été trouvée.");
+    const desequilibres = [...soldes].filter(([, s]) => s !== 0);
+    return { lignes: out, pieces: soldes.size, totD, totC, desequilibres };
+  }
+
+  // ---------- Encodage du fichier ----------
+  const CP1252 = { 0x20AC:0x80,0x201A:0x82,0x0192:0x83,0x201E:0x84,0x2026:0x85,0x2020:0x86,0x2021:0x87,0x02C6:0x88,0x2030:0x89,
+    0x0160:0x8A,0x2039:0x8B,0x0152:0x8C,0x017D:0x8E,0x2018:0x91,0x2019:0x92,0x201C:0x93,0x201D:0x94,0x2022:0x95,0x2013:0x96,
+    0x2014:0x97,0x02DC:0x98,0x2122:0x99,0x0161:0x9A,0x203A:0x9B,0x0153:0x9C,0x017E:0x9E,0x0178:0x9F };
+  function encoder(txt, enc) {
+    if (enc === 'utf8') return { octets: new TextEncoder().encode(txt), perdus: 0 };
+    const o = new Uint8Array(txt.length); let i = 0, perdus = 0;
+    for (const ch of txt) {
+      const u = ch.codePointAt(0);
+      if (u < 0x80 || (u >= 0xA0 && u <= 0xFF)) o[i++] = u;
+      else if (CP1252[u]) o[i++] = CP1252[u];
+      else { o[i++] = 0x3F; perdus++; }
+    }
+    return { octets: o.slice(0, i), perdus };
+  }
+
+  // ---------- Interface ----------
+  const fmt = c => (c / 100).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  function message(txt, warn) {
+    const m = $('msg'); m.hidden = !txt; m.className = 'callout' + (warn ? ' warn' : ''); m.textContent = txt || '';
+  }
+  function choisir(f) {
+    if (!f) return;
+    if (!/\.xlsx$/i.test(f.name)) { message("Choisissez le fichier .xlsx exporté depuis Pacioli.", true); return; }
+    fichier = f; sortie = null;
+    $('dropText').innerHTML = '';
+    const b = document.createElement('b'); b.textContent = f.name;
+    $('dropText').append(b, document.createTextNode(' — prêt à convertir'));
+    $('drop').classList.add('ok');
+    $('btnConvert').disabled = false;
+    $('result').hidden = true; message('');
+  }
+  function reinitialiser() {
+    fichier = null; sortie = null;
+    $('file').value = '';
+    $('dropText').innerHTML = "<b>Déposez l'export Pacioli ici</b> ou cliquez pour le choisir";
+    $('drop').classList.remove('ok');
+    $('btnConvert').disabled = true; $('btnReset').hidden = true;
+    $('result').hidden = true; $('preview').textContent = ''; message('');
+  }
+
+  $('file').addEventListener('change', e => choisir(e.target.files[0]));
+  const drop = $('drop');
+  ['dragenter', 'dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('over'); }));
+  ['dragleave', 'drop'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove('over'); }));
+  drop.addEventListener('drop', e => choisir(e.dataTransfer.files[0]));
+  $('btnReset').addEventListener('click', reinitialiser);
+
+  $('btnConvert').addEventListener('click', async () => {
+    if (!fichier) return;
+    if (typeof DecompressionStream === 'undefined') {
+      message("Votre navigateur est trop ancien pour cette page. Utilisez une version récente de Chrome, Edge, Firefox ou Safari.", true); return;
+    }
+    $('btnConvert').disabled = true; message('');
+    try {
+      const o = {
+        journal: nettoie($('optJournal').value),
+        lgCompte: parseInt($('optLgCompte').value, 10) || 0,
+        lib: $('optLib').value,
+        lgLib: parseInt($('optLgLib').value, 10) || 0,
+        enc: $('optEnc').value
+      };
+      const res = convertir(await lireFeuille(await fichier.arrayBuffer()), o);
+      const txt = res.lignes.join('\r\n') + '\r\n';
+      const { octets, perdus } = encoder(txt, o.enc);
+      sortie = { octets, nom: fichier.name.replace(/\.xlsx$/i, '') + '_SAGE.txt' };
+      $('sLignes').textContent = res.lignes.length;
+      $('sPieces').textContent = res.pieces;
+      $('sDebit').textContent = fmt(res.totD);
+      $('sCredit').textContent = fmt(res.totC);
+      const w = [];
+      if (res.desequilibres.length) {
+        w.push(res.desequilibres.length + ' pièce(s) non équilibrée(s) — écart débit − crédit : ' +
+          res.desequilibres.slice(0, 10).map(([k, s]) => k + ' : ' + montant(s)).join(' · ') +
+          (res.desequilibres.length > 10 ? ' …' : ''));
+      }
+      if (perdus) w.push(perdus + " caractère(s) absent(s) de Windows-1252 remplacé(s) par « ? ». Choisissez UTF-8 pour les conserver.");
+      $('warn').hidden = !w.length; $('warn').textContent = w.join('\n');
+      const apercu = res.lignes.slice(0, 200);
+      $('preview').textContent = apercu.join('\n');
+      $('previewNote').textContent = res.lignes.length > apercu.length
+        ? 'Aperçu des ' + apercu.length + ' premières lignes sur ' + res.lignes.length + '.' : '';
+      $('result').hidden = false; $('btnReset').hidden = false;
+    } catch (err) {
+      message(err.message || String(err), true);
+    } finally {
+      $('btnConvert').disabled = !fichier;
+    }
+  });
+
+  $('btnDownload').addEventListener('click', () => {
+    if (!sortie) return;
+    const url = URL.createObjectURL(new Blob([sortie.octets], { type: 'text/plain' }));
+    const a = document.createElement('a'); a.href = url; a.download = sortie.nom;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+})();
+</script>
+</body>
+</html>

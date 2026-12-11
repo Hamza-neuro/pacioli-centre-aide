@@ -26,6 +26,16 @@ qui ne décrit que les écrans réellement disponibles en ligne — 10 sections,
 Il est autonome : son propre `index.html` et ses propres captures dans `prod/img/`,
 sur le même gabarit, avec le logo Neurocompta en tête de barre latérale.
 
+### Convertisseur vers Sage
+
+[`prod/convertisseur-sage.html`](prod/convertisseur-sage.html) convertit l'export Excel
+des écritures Pacioli en fichier d'import Sage (`.txt`) :
+`Journal;JJMMAA;;N° pièce;Compte;;Libellé;Débit;Crédit`.
+
+Le traitement se fait entièrement dans le navigateur (lecture du `.xlsx` en JavaScript,
+sans bibliothèque externe) : aucun fichier n'est envoyé ni conservé, et la politique
+de sécurité de la page (`connect-src 'none'`) bloque toute requête réseau depuis le script.
+
 ## Mettre à jour
 
 Le contenu est écrit directement dans `index.html` : un `<article>` par sujet,
