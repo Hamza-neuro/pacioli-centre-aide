@@ -29,8 +29,12 @@ sur le même gabarit, avec le logo Neurocompta en tête de barre latérale.
 ### Convertisseur vers Sage
 
 [`prod/convertisseur-sage.html`](prod/convertisseur-sage.html) convertit l'export Excel
-des écritures Pacioli en fichier d'import Sage (`.txt`) :
-`Journal;JJMMAA;;N° pièce;Compte;;Libellé;Débit;Crédit`.
+des écritures Pacioli en fichier d'import Sage 100 Comptabilité, encodé en ANSI (Windows-1252) :
+
+- **Format Sage (`.pnm`)**, par défaut : écritures Sage en positions fixes (138 caractères),
+  importées par *Fichier → Importer → Format Sage*, sans format paramétrable.
+- **Format paramétrable (`.txt`)** : `Journal;JJMMAA;;N° pièce;Compte;;Libellé;Débit;Crédit`,
+  importé par *Fichier → Importer → Format paramétrable* avec un fichier `.ema`.
 
 Le traitement se fait entièrement dans le navigateur (lecture du `.xlsx` en JavaScript,
 sans bibliothèque externe) : aucun fichier n'est envoyé ni conservé, et la politique
